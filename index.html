@@ -3,18 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ба цзы и фэн-шуй — база знаний, калькулятор и консультации</title>
-<meta name="description" content="База знаний по ба цзы и фэн-шуй, бесплатный калькулятор элемента личности и персональные консультации.">
+<title>Мастерская Ба-цзы — консультации и база знаний</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="header">
+<header class="site-header">
   <div class="container header-inner">
-    <a href="#top" class="logo">Мой Путь</a>
-    <nav class="nav">
-      <a href="#knowledge">База знаний</a>
-      <a href="#calculator">Калькулятор</a>
+    <a href="#top" class="site-title">Мастерская Ба-цзы</a>
+    <nav class="site-nav">
+      <a href="#base">База знаний</a>
+      <a href="#calc">Калькулятор</a>
       <a href="#services">Услуги</a>
       <a href="#contacts">Контакты</a>
     </nav>
@@ -23,116 +22,121 @@
 
 <main id="top">
 
-  <!-- ГЕРОЙ -->
-  <section class="hero">
-    <div class="container">
-      <h1>Ба цзы и фэн-шуй — понятным языком</h1>
-      <p>Узнайте свой элемент личности, изучите основы восточной метафизики
-         и закажите персональный разбор, если хочется сразу к сути.</p>
-      <a href="#calculator" class="btn">Рассчитать элемент личности</a>
-    </div>
-  </section>
-
-  <!-- БАЗА ЗНАНИЙ -->
-  <section id="knowledge" class="section">
+  <section class="section" id="base">
     <div class="container">
       <h2>База знаний</h2>
-      <p class="section-sub">Материалы для самостоятельного изучения — от нуля до уверенного понимания.</p>
+      <p class="section-lead">Материалы в свободном доступе: читайте, изучайте, применяйте. Раздел пополняется.</p>
       <div class="cards">
         <article class="card">
-          <h3>Что такое ба цзы</h3>
-          <p>Четыре столпа судьбы, восемь знаков и Хозяин дня — с чего начинается любая карта.</p>
-          <a href="#" class="card-link">Читать →</a>
+          <h3>Что такое ба-цзы: восемь знаков судьбы</h3>
+          <p>Краткий текст-анонс статьи. Замените на своё вступление и добавьте ссылку на полный материал.</p>
+          <a class="read-more" href="#">Читать →</a>
         </article>
         <article class="card">
-          <h3>Пять стихий</h3>
-          <p>Дерево, Огонь, Земля, Металл и Вода: как они порождают и контролируют друг друга.</p>
-          <a href="#" class="card-link">Читать →</a>
+          <h3>Элемент личности: с чего начать</h3>
+          <p>Краткий текст-анонс статьи. Замените на своё вступление.</p>
+          <a class="read-more" href="#">Читать →</a>
         </article>
         <article class="card">
-          <h3>Элемент личности</h3>
-          <p>Десять Хозяев дня и чем они отличаются: янское Дерево — это не иньская Вода.</p>
-          <a href="#" class="card-link">Читать →</a>
+          <h3>Столпы судьбы: как читать карту</h3>
+          <p>Краткий текст-анонс статьи. Замените на своё вступление.</p>
+          <a class="read-more" href="#">Читать →</a>
         </article>
         <article class="card">
-          <h3>Основы фэн-шуй</h3>
-          <p>Компас, сектора и активации: с чего начать обустройство пространства.</p>
-          <a href="#" class="card-link">Читать →</a>
+          <h3>Фэн-шуй дома: базовые принципы</h3>
+          <p>Краткий текст-анонс статьи. Замените на своё вступление.</p>
+          <a class="read-more" href="#">Читать →</a>
+        </article>
+        <article class="card">
+          <h3>Благоприятные даты: как выбирать</h3>
+          <p>Краткий текст-анонс статьи. Замените на своё вступление.</p>
+          <a class="read-more" href="#">Читать →</a>
+        </article>
+        <article class="card">
+          <h3>Активации: что это и зачем</h3>
+          <p>Краткий текст-анонс статьи. Замените на своё вступление.</p>
+          <a class="read-more" href="#">Читать →</a>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- КАЛЬКУЛЯТОР -->
-  <section id="calculator" class="section section-alt">
+  <section class="section section-alt" id="calc">
     <div class="container">
-      <h2>Калькулятор элемента личности</h2>
-      <p class="section-sub">Введите дату рождения — и узнайте свой Хозяин дня.
-         Время рождения добавит столп часа.</p>
+      <h2>Калькулятор столпов судьбы</h2>
+      <p class="section-lead">Введите дату и местное время рождения. Расчёт учитывает солнечные термины (астрономические границы месяцев) — по ним определяется и знак года.</p>
 
-      <form id="bazi-form" class="calc-form">
-        <div class="calc-row">
-          <label>Дата рождения
-            <input type="date" id="birth-date" required>
-          </label>
-          <label>Время рождения <span class="optional">(необязательно)</span>
-            <input type="time" id="birth-time">
-          </label>
-          <button type="submit" class="btn">Рассчитать</button>
+      <form class="calc-form" id="calcForm">
+        <div class="field">
+          <label for="birthDate">Дата рождения</label>
+          <input type="date" id="birthDate" required>
         </div>
+        <div class="field">
+          <label for="birthTime">Время рождения</label>
+          <input type="time" id="birthTime" value="12:00">
+        </div>
+        <div class="field">
+          <label for="birthTz">Часовой пояс места рождения</label>
+          <select id="birthTz">
+            <option value="2">UTC+2 (Калининград)</option>
+            <option value="3" selected>UTC+3 (Москва, Санкт-Петербург)</option>
+            <option value="4">UTC+4 (Самара, Ижевск)</option>
+            <option value="5">UTC+5 (Екатеринбург, Уфа)</option>
+            <option value="6">UTC+6 (Омск)</option>
+            <option value="7">UTC+7 (Красноярск, Новосибирск)</option>
+            <option value="8">UTC+8 (Иркутск)</option>
+            <option value="9">UTC+9 (Якутск, Чита)</option>
+            <option value="10">UTC+10 (Владивосток)</option>
+            <option value="11">UTC+11 (Магадан)</option>
+            <option value="12">UTC+12 (Камчатка)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-calc">Рассчитать</button>
       </form>
 
-      <div id="calc-result" class="calc-result" hidden>
-        <!-- сюда скрипт вставит результат -->
-      </div>
+      <div id="result" class="result hidden"></div>
+
+      <p class="calc-note">Как считается: вся карта приводится к пекинскому времени (UTC+8), месяцы — по астрономическим солнечным терминам (точность около минуты), день — по непрерывному 60-дневному циклу, час — по двухчасовым окнам пекинского времени. Рождённым с 23:00 час-Цзы присваивается со следующим днём.</p>
     </div>
   </section>
 
-  <!-- УСЛУГИ -->
-  <section id="services" class="section">
+  <section class="section" id="services">
     <div class="container">
       <h2>Услуги</h2>
-      <p class="section-sub">Для тех, кто хочет готовый разбор вместо самостоятельного изучения.</p>
+      <p class="section-lead">Для тех, кто не хочет разбираться самостоятельно — сделаю расчёт и разбор за вас.</p>
       <div class="cards">
         <article class="card">
-          <h3>Разбор элемента личности</h3>
-          <p>Ваша стихия, её сила и слабые места, простые рекомендации. Текстом, 2–3 страницы.</p>
-          <p class="price">от 3 000 ₽</p>
-          <a href="#contacts" class="btn btn-small">Заказать</a>
+          <h3>Разбор карты ба-цзы</h3>
+          <p>Полный разбор четырёх столпов: элемент личности, сильные стороны, благоприятные стихии и периоды.</p>
+          <a class="btn-link" href="#contacts">Заказать</a>
         </article>
         <article class="card">
-          <h3>Полная карта ба цзы</h4>
-          <p>Четыре столпа, баланс стихий, благоприятные элементы и годы.</p>
-          <p class="price">от 7 000 ₽</p>
-          <a href="#contacts" class="btn btn-small">Заказать</a>
+          <h3>Элемент личности и активации</h3>
+          <p>Краткий разбор: ваш Хозяин дня и персональные активации под ваши цели.</p>
+          <a class="btn-link" href="#contacts">Заказать</a>
         </article>
         <article class="card">
-          <h3>Фэн-шуй пространства</h3>
-          <p>Разбор квартиры или кабинета по плану: сектора, активации, что поправить.</p>
-          <p class="price">от 10 000 ₽</p>
-          <a href="#contacts" class="btn btn-small">Заказать</a>
+          <h3>Фэн-шуй консультация</h3>
+          <p>Разбор квартиры или дома по плану: сектора, воздействия и рекомендации.</p>
+          <a class="btn-link" href="#contacts">Заказать</a>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- КОНТАКТЫ -->
-  <section id="contacts" class="section section-alt">
+  <section class="section section-alt" id="contacts">
     <div class="container">
       <h2>Контакты</h2>
-      <p>Напишите — отвечу в течение дня.</p>
-      <ul class="contacts-list">
-        <li>Telegram: <a href="https://t.me/username">@username</a></li>
-        <li>Почта: <a href="mailto:mail@example.com">mail@example.com</a></li>
-      </ul>
+      <p>Напишите мне, чтобы задать вопрос или заказать разбор: <a href="mailto:your@email.com">your@email.com</a></p>
+      <p>Замените почту и добавьте мессенджеры, которыми пользуетесь.</p>
     </div>
   </section>
 
 </main>
 
-<footer class="footer">
+<footer class="site-footer">
   <div class="container">
-    <p>© 2026 Мой Путь · Ба цзы и фэн-шуй</p>
+    <p>© Мастерская Ба-цзы. Материалы сайта носят просветительский характер.</p>
   </div>
 </footer>
 

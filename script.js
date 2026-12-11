@@ -1,124 +1,98 @@
-// ===== Калькулятор ба цзы =====
-// Столп дня: якорь — 7 января 2000 г. = 甲子 (индекс 0) — проверенный источник.
-// Столп года: от Личуня (~4 февраля). Столп месяца: по приближённым границам солнечных узлов.
-
-const STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
-const STEMS_RU = ["Цзя","И","Бин","Дин","У","Цзи","Гэн","Синь","Жэнь","Гуй"];
-const ELEMENTS = ["Дерево","Дерево","Огонь","Огонь","Земля","Земля","Металл","Металл","Вода","Вода"];
-const POLARITY = ["ян","инь","ян","инь","ян","инь","ян","инь","ян","инь"];
-
-const BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
-const ANIMALS = ["Крыса","Бык","Тигр","Кролик","Дракон","Змея","Лошадь","Коза","Обезьяна","Петух","Собака","Свинья"];
-
-const DESCRIPTIONS = {
-  "Дерево-ян": "Янское Дерево (Цзя) — как могучий ствол: прямой, надёжный, с внутренней осью. Берёт ответственность, ведёт за собой, но может быть жёстким в мелочах.",
-  "Дерево-инь": "Иньское Дерево (И) — как гибкая лоза: адаптируется, цветёт там, где выживает другой. Обаяние, дипломатичность, умение находить путь там, где нет прямой дороги.",
-  "Огонь-ян": "Янский Огонь (Бин) — солнце: открытый, щедрый, заметный издалека. Заряжает людей энергией, но нуждается в том, чтобы не перегорать.",
-  "Огонь-инь": "Иньский Огонь (Дин) — свеча или пламя очага: тёплый, вдумчивый, светит тем, кто рядом. Сила — в глубине, а не в яркости.",
-  "Земля-ян": "Янская Земля (У) — гора: основательность, надёжность, терпение. Медленно раскачивается, но держит удар и создаёт опору для других.",
-  "Земля-инь": "Иньская Земля (Цзи) — плодородная почва или сад: забота, практичность, умение взращивать. Всё, к чему прикасается, становится уютнее.",
-  "Металл-ян": "Янский Металл (Гэн) — меч или топор: решительность, прямота, чувство справедливости. Действует быстро, ценит честность и не любит пустых слов.",
-  "Металл-инь": "Иньский Металл (Синь) — драгоценность или скальпель: точность, вкус, внимание к деталям. Совершенствует всё, за что берётся.",
-  "Вода-ян": "Янская Вода (Жэнь) — река или океан: масштаб мышления, ум, поток идей. Неудержима в движении к цели, но нуждается в русле.",
-  "Вода-инь": "Иньская Вода (Гуй) — роса или туман: тонкое восприятие, интуиция, дипломатия. Чувствует то, что не проговорено, и мягко находит обходные пути."
-};
-
-function daysDiff(from, to) {
-  return Math.round((to - from) / 86400000);
-}
-
-// День: 2000-01-07 = 甲子
-function dayPillar(date) {
-  const anchor = new Date(2000, 0, 7);
-  const idx = ((daysDiff(anchor, date) % 60) + 60) % 60;
-  return idx;
-}
-
-// Год: отсчёт от Личуня (~4 февраля), 1984 = 甲子
-function yearPillar(date) {
-  let y = date.getFullYear();
-  const beforeLichun = (date.getMonth() === 0) || (date.getMonth() === 1 && date.getDate() < 4);
-  if (beforeLichun) y -= 1;
-  const idx = ((y - 1984) % 60 + 60) % 60;
-  return idx;
-}
-
-// Месяц: границы солнечных узлов (приближённо ±1 день)
-const MONTH_BORDERS = [
-  [2, 4], [3, 6], [4, 5], [5, 6], [6, 6], [7, 7],
-  [8, 8], [9, 8], [10, 8], [11, 7], [12, 7]
-]; // месяц (с февраля) и день начала ветви 寅, 卯, ...
-
-function monthPillar(date) {
-  let branch = 11; // январь до 6-го = 丑 (индекс 1), затем 寅
-  let mbMonth = 1, mbDay = 6; // 6 января → 丑
-  for (let i = 0; i < 12; i++) {
-    const [m, d] = MONTH_BORDERS[i];
-    if (date.getMonth() + 1 === m && date.getDate() >= d) { branch = 2 + i; mbMonth = m; mbDay = d; }
-  }
-  if (date.getMonth() + 1 === 1 && date.getDate() < 6) branch = 1;
-  // Ствол месяца (五虎遁): ствол месяца 寅 = (2*стволГода + 2) % 10
-  const yearIdx = yearPillar(date);
-  let offset = branch - 2; // сколько месяцев прошло от 寅
-  const stem = (2 * (yearIdx % 10) + 2 + offset + 10) % 10;
-  return [stem, branch];
-}
-
-// Час (五鼠遁): ствол часа 子 = (2 * (стволДня % 5)) % 10
-function hourPillar(dayIdx, hour) {
-  const branch = (Math.floor((hour + 1) / 2)) % 12;
-  const stem = (2 * (dayIdx % 5) + branch) % 10;
-  return [stem, branch];
-}
-
-function pillarHTML(label, stemIdx, branchIdx) {
-  return `<div class="pillar">
-    <div class="zh">${STEMS[stemIdx]}${BRANCHES[branchIdx]}</div>
-    <div class="ru">${STEMS_RU[stemIdx]} · ${ANIMALS[branchIdx]}</div>
-    <div class="ru">${label}</div>
-  </div>`;
-}
-
-document.getElementById("bazi-form").addEventListener("submit", function (e) {
+// Калькулятор четырёх столпов судьбы (упрощённая версия)
+document.getElementById('calcForm').addEventListener('submit', function (e) {
   e.preventDefault();
-  const dateVal = document.getElementById("birth-date").value;
-  const timeVal = document.getElementById("birth-time").value;
-  if (!dateVal) return;
+  var dateStr = document.getElementById('birthDate').value;
+  var timeStr = document.getElementById('birthTime').value;
+  var tz = parseFloat(document.getElementById('birthTz').value);
+  var result = document.getElementById('result');
 
-  const [y, m, d] = dateVal.split("-").map(Number);
-  const date = new Date(y, m - 1, d);
+  if (!dateStr) { result.classList.remove('hidden'); result.innerHTML = '<p>Пожалуйста, укажите дату рождения.</p>'; return; }
 
-  let hour = null;
-  if (timeVal) {
-    const [hh] = timeVal.split(":").map(Number);
-    hour = hh;
+  var parts = dateStr.split('-');
+  var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+  var hh = 12, mm = 0;
+  if (timeStr) { var t = timeStr.split(':'); hh = parseInt(t[0], 10); mm = parseInt(t[1], 10); }
+
+  // Переводим местное время в пекинское (UTC+8)
+  var localMs = Date.UTC(y, m - 1, d, hh, mm);
+  var beijing = new Date(localMs + (8 - tz) * 3600 * 1000);
+  var by = beijing.getUTCFullYear(), bm = beijing.getUTCMonth() + 1, bd = beijing.getUTCDate();
+  var bh = beijing.getUTCHours();
+
+  var STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  var BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  var STEM_NAMES = ['Янское Дерево (Цзя)','Иньское Дерево (И)','Янский Огонь (Бин)','Иньский Огонь (Дин)','Янская Земля (У)','Иньская Земля (Цзи)','Янский Металл (Гэн)','Иньский Металл (Синь)','Янская Вода (Жэнь)','Иньская Вода (Гуй)'];
+  var BRANCH_NAMES = ['Крыса (Цзы)','Бык (Чоу)','Тигр (Инь)','Кролик (Мао)','Дракон (Чэнь)','Змея (Сы)','Лошадь (У)','Коза (Вэй)','Обезьяна (Шэнь)','Петух (Ю)','Собака (Сюй)','Свинья (Хай)'];
+
+  // --- Год (от Личуня ~4 февраля) ---
+  var yin = by;
+  if (bm < 2 || (bm === 2 && bd < 4)) yin = by - 1;
+  var yearOff = ((yin - 1984) % 60 + 60) % 60;
+  var yStem = yearOff % 10, yBranch = yearOff % 12;
+
+  // --- Месяц (солнечные термины, приблизительно) ---
+  var monthBranch;
+  var boundaries = [[2,4],[3,6],[4,5],[5,6],[6,6],[7,7],[8,8],[9,8],[10,8],[11,7],[12,7]];
+  var mbIdx = 11; // по умолчанию — 丑 (до 6 января)
+  var beforeJan6 = (bm === 1 && bd < 6);
+  if (!beforeJan6) {
+    for (var i = 0; i < boundaries.length; i++) {
+      if (bm > boundaries[i][0] || (bm === boundaries[i][0] && bd >= boundaries[i][1])) mbIdx = i;
+    }
+  }
+  monthBranch = beforeJan6 ? 1 : (mbIdx + 2) % 12;
+
+  // Ствол месяца — правило пяти тигров
+  var firstMonthStem = ((yStem % 5) * 2 + 2) % 10;
+  var step = (monthBranch - 2 + 12) % 12;
+  var mStem = (firstMonthStem + step) % 10;
+  var mBranch = monthBranch;
+
+  // --- День (непрерывный 60-дневный цикл) ---
+  var anchor = Date.UTC(2000, 0, 7); // 7 января 2000 — день Цзя-Цзы
+  var dayDiff = Math.round((Date.UTC(by, bm - 1, bd) - anchor) / 86400000);
+  var dayIdx = ((dayDiff % 60) + 60) % 60;
+  var dStem = dayIdx % 10, dBranch = dayIdx % 12;
+
+  // --- Час (двухчасовые окна) ---
+  var hourInfo = '';
+  if (timeStr) {
+    var hBranch = Math.floor(((bh + 1) % 24) / 2);
+    var dayStemForHour = dStem;
+    if (bh >= 23) dayStemForHour = (dStem + 1) % 10; // час Крысы — следующий день
+    var hStem = ((dayStemForHour * 2) + hBranch) % 10;
+    hourInfo = buildPillar(STEMS[hStem], BRANCHES[hBranch], STEM_NAMES[hStem] + ' · ' + BRANCH_NAMES[hBranch], 'Час', false);
   }
 
-  const dIdx = dayPillar(date);
-  const yIdx = yearPillar(date);
-  const [mStem, mBranch] = monthPillar(date);
-
-  let html = "<h3>Ваша карта</h3><div class='pillars'>";
-  html += pillarHTML("Год", yIdx % 10, yIdx % 12);
-  html += pillarHTML("Месяц", mStem, mBranch);
-  html += pillarHTML("День", dIdx % 10, dIdx % 12);
-  if (hour !== null) {
-    const [hStem, hBranch] = hourPillar(dIdx, hour);
-    html += pillarHTML("Час", hStem, hBranch);
+  function buildPillar(stem, branch, name, label, isDay) {
+    return '<div class="pillar' + (isDay ? ' day-master' : '') + '">' +
+      '<div class="glyphs">' + stem + branch + '</div>' +
+      '<div class="label">' + name + '</div>' +
+      '<div class="label">' + label + '</div></div>';
   }
-  html += "</div>";
 
-  const key = `${ELEMENTS[dIdx % 10]}-${POLARITY[dIdx % 10]}`;
-  html += `<div class="element-note">
-    <h3>Элемент личности: ${ELEMENTS[dIdx % 10]} (${POLARITY[dIdx % 10]}), ствол ${STEMS_RU[dIdx % 10]}</h3>
-    <p>${DESCRIPTIONS[key]}</p>
-  </div>`;
-  html += `<p class="disclaimer">Месяц рассчитан по приближённым границам солнечных узлов (±1 день),
-    год — от Личуня (~4 февраля). Для точной карты, тактов удачи и полного разбора —
-    раздел «Услуги».</p>`;
+  var descriptions = {
+    0: 'Янское Дерево (Цзя) — могучее дерево, столп. Прямота, лидерство, рост. Не гнётся, но может переломиться: важно учиться гибкости.',
+    1: 'Иньское Дерево (И) — гибкая лоза. Мягкость, дипломатия, умение приспосабливаться и выживать в любых условиях.',
+    2: 'Янский Огонь (Бин) — солнце. Яркость, открытость, щедрость. Силу черпает в том, чтобы светить другим, но важно не выгорать.',
+    3: 'Иньский Огонь (Дин) — свеча, пламя лампы. Тонкий, тёплый свет: чуткость, интуиция, умение озарять близких.',
+    4: 'Янская Земля (У) — гора,городская стена. Надёжность, основательность, умение держать удар и хранить верность.',
+    5: 'Иньская Земля (Цзи) — плодородная почва, сад. Терпение, забота, умение взращивать и давать плоды в тихом темпе.',
+    6: 'Янский Металл (Гэн) — топор, меч. Решительность, прямота, чувство справедливости. Сила — в действиях, а не в словах.',
+    7: 'Иньский Металл (Синь) — драгоценность, украшение. Точность, вкус, внимание к деталям, высокая планка к себе.',
+    8: 'Янская Вода (Жэнь) — океан, большая река. Широта натуры, ум, свобода, умение идти напролом к цели.',
+    9: 'Иньская Вода (Гуй) — роса, дождь, туман. Мягкость, проницательность, умение находить обходные пути и быть рядом с людьми.'
+  };
 
-  const box = document.getElementById("calc-result");
-  box.innerHTML = html;
-  box.hidden = false;
-  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  var html = '<h3>Ваша карта</h3><div class="pillars">';
+  html += buildPillar(STEMS[yStem], BRANCHES[yBranch], STEM_NAMES[yStem] + ' · ' + BRANCH_NAMES[yBranch], 'Год', false);
+  html += buildPillar(STEMS[mStem], BRANCHES[mBranch], STEM_NAMES[mStem] + ' · ' + BRANCH_NAMES[mBranch], 'Месяц', false);
+  html += buildPillar(STEMS[dStem], BRANCHES[dBranch], STEM_NAMES[dStem] + ' · ' + BRANCH_NAMES[dBranch], 'День', true);
+  html += hourInfo;
+  html += '</div>';
+  html += '<h3>Хозяин дня — ваш элемент личности</h3>';
+  html += '<p><strong>' + STEM_NAMES[dStem] + '</strong>. ' + descriptions[dStem] + '</p>';
+  html += '<p class="calc-note">Результат показывает день, месяц и год по пекинскому календарю. Границы месяцев указаны с точностью ±1 день, час — по пекинскому времени без поправки на солнечное время. Для рождений на стыке дат или на границе месяцев рекомендуем полный разбор со специалистом.</p>';
+  result.innerHTML = html;
+  result.classList.remove('hidden');
 });
