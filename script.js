@@ -4,7 +4,7 @@ const TERMS = {"1900":[3.7157,33.201,62.9553,93.1621,123.8911,155.0723,186.5066,
 
 const STEMS = "甲乙丙丁戊己庚辛壬癸";
 const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
-const STEM_NAMES = ["Дерево Янг","Дерево Инь","Огонь Янг","Огонь Инь","Земля Янг","Земля Инь","Металл Янг","Металл Инь","Вода Янг","Вода Инь"];
+const STEM_NAMES = ["Дерево Ян","Дерево Инь","Огонь Ян","Огонь Инь","Земля Ян","Земля Инь","Металл Ян","Металл Инь","Вода Ян","Вода Инь"];
 const STEM_ELEM  = ["дерево","дерево","огонь","огонь","земля","земля","металл","металл","вода","вода"];
 const BRANCH_NAMES = ["Крыса","Бык","Тигр","Кролик","Дракон","Змея","Лошадь","Коза","Обезьяна","Петух","Собака","Свинья"];
 const BRANCH_ELEM  = ["вода","земля","дерево","дерево","земля","огонь","огонь","земля","металл","металл","земля","вода"];
@@ -76,14 +76,29 @@ document.addEventListener("click", e=>{ if(!cityList.contains(e.target) && e.tar
 // ====== Расчёт столпов ======
 function termMs(y,k){ return Date.UTC(y,0,1) + TERMS[y][k]*86400000; }
 
+// летнее время России: 1981-1995 — последнее воскресенье марта -> сентября,
+// 1996-2011 — последнее воскресенье марта -> октября (в 02:00/03:00 по местному времени)
+function lastSunday(y,m){ const d = new Date(Date.UTC(y, m+1, 0)); return d.getUTCDate() - d.getUTCDay(); }
+function isDstRu(y,m,d,h){ // m: 0-11
+  if(y < 1981 || y > 2011) return false;
+  const endM = (y <= 1995) ? 8 : 9;
+  if(m > 2 && m < endM) return true;
+  if(m === 2)  return d > lastSunday(y,2) || (d === lastSunday(y,2) && h >= 2);
+  if(m === endM) return d < lastSunday(y,endM) || (d === lastSunday(y,endM) && h < 3);
+  return false;
+}
+
 function pillars(dateStr, timeStr, cityIdxArg){
   if(cityIdxArg < 0) return {error:"Выберите город из списка — по нему определяется часовой пояс."};
   const [name, lat, lon, off] = CITIES[cityIdxArg];
   const [Y,M,D] = dateStr.split("-").map(Number);
   let h = 12, m = 0, hasTime = !!timeStr;
   if(hasTime){ const p = timeStr.split(":"); h = +p[0]; m = +p[1]||0; }
-  // местное -> UTC -> пекинское "настенное" время (UTC+8)
-  const bj = Date.UTC(Y, M-1, D, h, m) - off*3600000 + 8*3600000;
+  // местное время -> UTC (летнее время России 1981-2011: +1 час летом)
+  let utcMs = Date.UTC(Y, M-1, D, h, m) - off*3600000;
+  if(isDstRu(Y, M-1, D, h)) utcMs -= 3600000;
+  // пекинское "настенное" время (UTC+8) — для года и месяца (по солнечным терминам)
+  const bj = utcMs + 8*3600000;
   const bjDate = new Date(bj);
 
   // --- месяц и год (по солнечным терминам) ---
@@ -102,11 +117,12 @@ function pillars(dateStr, timeStr, cityIdxArg){
   const firstStem = (2*yearStem+2)%10;                    // 五虎遁
   const monthStem = (firstStem + ((monthBranch-2+12)%12))%10;
 
-  // --- день и час ---
+  // --- день и час: по истинному солнечному времени места рождения ---
+  const solar = new Date(utcMs + Math.round(lon*4*60000));
+  const sH = solar.getUTCHours();
   let dayShift = 0;
-  const bjHours = bjDate.getUTCHours();
-  if(hasTime && bjHours>=23) dayShift = 1;                // поздний 子 переходит на следующий день
-  const dY = bjDate.getUTCFullYear() , dM = bjDate.getUTCMonth()+1, dD = bjDate.getUTCDate();
+  if(hasTime && sH>=23) dayShift = 1;                     // поздняя Крыса (после 23:00 солн. времени) относится к следующему дню
+  const dY = solar.getUTCFullYear(), dM = solar.getUTCMonth()+1, dD = solar.getUTCDate();
   const dayBase = Date.UTC(dY, dM-1, dD);
   const diff = Math.round((dayBase - Date.UTC(2000,0,7))/86400000) + dayShift; // 2000-01-07 = 甲子
   const dayIdx = ((diff%60)+60)%60;
@@ -114,8 +130,8 @@ function pillars(dateStr, timeStr, cityIdxArg){
 
   let hour = null;
   if(hasTime){
-    const hBranch = Math.floor(((bjHours+1)%24)/2);
-    const ziStem = (dayStem*2)%10;                        // 五鼠遁
+    const hBranch = Math.floor(((sH+1)%24)/2);
+    const ziStem = (dayStem*2)%10;                        // 五鼠遁: ствол часа от ствола дня
     hour = {stem:(ziStem+hBranch)%10, branch:hBranch};
   }
   return {
@@ -123,7 +139,8 @@ function pillars(dateStr, timeStr, cityIdxArg){
     day:  {stem:dayStem, branch:dayBranch},
     month:{stem:monthStem, branch:monthBranch},
     year: {stem:yearStem, branch:yearBranch},
-    city: name, off, bj
+    city: name, off, bj,
+    solarH: sH, solarMin: solar.getUTCMinutes()
   };
 }
 
@@ -154,8 +171,10 @@ document.getElementById("calcForm").addEventListener("submit", e=>{
     ${cell(p.month)}
     ${cell(p.year)}
   </tr>`;
-  const cityLine = `Место рождения: ${p.city} (UTC+${p.off}). Пекинское время рождения: ` +
-    `${String(new Date(p.bj).getUTCHours()).padStart(2,"0")}:${String(new Date(p.bj).getUTCMinutes()).padStart(2,"0")}`;
+  const pad2 = n => String(n).padStart(2,"0");
+  const cityLine = `Место рождения: ${p.city} (UTC+${p.off}). Солнечное время рождения: ` +
+    `${pad2(p.solarH)}:${pad2(p.solarMin)} (по нему считаются день и час). Пекинское время: ` +
+    `${pad2(new Date(p.bj).getUTCHours())}:${pad2(new Date(p.bj).getUTCMinutes())} (по нему — год и месяц).`;
   document.getElementById("cityLine").textContent = cityLine;
   document.getElementById("legend").innerHTML =
     ["дерево","огонь","земля","металл","вода"].map(el=>
