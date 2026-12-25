@@ -51,14 +51,14 @@
   const startInput = document.getElementById("qmStartDate");
   if (startInput && !startInput.value) startInput.value = new Date().toISOString().split("T")[0];
 
-  const JIEQI_JU = [
+  const JIEQI_JU = new Array(
     new Array(1,2,8,5), new Array(1,3,9,6), new Array(1,8,5,2), new Array(1,9,6,3),
     new Array(1,1,7,4), new Array(1,3,9,6), new Array(1,4,1,7), new Array(1,5,2,8),
     new Array(1,4,1,7), new Array(1,5,2,8), new Array(1,6,3,9), new Array(-1,9,3,6),
     new Array(-1,8,2,5), new Array(-1,7,1,4), new Array(-1,2,5,8), new Array(-1,1,4,7),
     new Array(-1,9,3,6), new Array(-1,7,1,4), new Array(-1,6,9,3), new Array(-1,5,8,2),
     new Array(-1,6,9,3), new Array(-1,5,8,2), new Array(-1,4,7,1), new Array(1,1,7,4)
-  ];
+  );
 
   function get24Terms(year) {
     const res = [];
@@ -79,14 +79,8 @@
   const GOOD_DOORS = new Array("Сю (Отдых)", "Шэн (Жизнь)", "Кай (Открытие)");
   const PALACE_DIR = { 1: "Север", 2: "Юго-Запад", 3: "Восток", 4: "Юго-Восток", 6: "Северо-Запад", 7: "Запад", 8: "Северо-Восток", 9: "Юг" };
   const PALACE_BRANCHES = {
-    1: new Array(0),
-    8: new Array(1, 2),
-    3: new Array(3),
-    4: new Array(4, 5),
-    9: new Array(6),
-    2: new Array(7, 8),
-    7: new Array(9),
-    6: new Array(10, 11)
+    1: new Array(0), 8: new Array(1, 2), 3: new Array(3), 4: new Array(4, 5),
+    9: new Array(6), 2: new Array(7, 8), 7: new Array(9), 6: new Array(10, 11)
   };
 
   function calcHourQimen(utcMs, lon, terms24) {
@@ -211,3 +205,5 @@
           const dateLabel = `${pad2(curDate.getUTCDate())}.${pad2(curDate.getUTCMonth() + 1)}.${curDate.getUTCFullYear()}`;
           const timeRange = `${formatTime((hb * 120 - 60) + solarShiftMin)} – ${formatTime((hb * 120 + 60) + solarShiftMin)}`;
           for (const item of qm.found) results.push({ dateLabel, timeRange, ...item });
+        }
+      }
