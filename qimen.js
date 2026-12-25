@@ -23,7 +23,8 @@
     qmCityIdx = CITIES.findIndex(c => c[0] === name);
     qmCityInput.value = name;
     qmCityList.hidden = true;
-    qmCityHint.textContent = `Часовой пояс: UTC+${CITIES[qmCityIdx][3]} — учтён автоматически`;
+    const off = CITIES[qmCityIdx][3];
+    qmCityHint.textContent = `Часовой пояс: UTC+${off} — учтён автоматически`;
   }
 
   qmCityInput.addEventListener("input", () => {
@@ -51,15 +52,17 @@
   if (startInput && !startInput.value) startInput.value = new Date().toISOString().split("T")[0];
 
   const JIEQI_JU = [
-    [1,2,8,5],[1,3,9,6],[1,8,5,2],[1,9,6,3],[1,1,7,4],[1,3,9,6],
-    [1,4,1,7],[1,5,2,8],[1,4,1,7],[1,5,2,8],[1,6,3,9],[-1,9,3,6],
-    [-1,8,2,5],[-1,7,1,4],[-1,2,5,8],[-1,1,4,7],[-1,9,3,6],[-1,7,1,4],
-    [-1,6,9,3],[-1,5,8,2],[-1,6,9,3],[-1,5,8,2],[-1,4,7,1],[1,1,7,4]
+    new Array(1,2,8,5), new Array(1,3,9,6), new Array(1,8,5,2), new Array(1,9,6,3),
+    new Array(1,1,7,4), new Array(1,3,9,6), new Array(1,4,1,7), new Array(1,5,2,8),
+    new Array(1,4,1,7), new Array(1,5,2,8), new Array(1,6,3,9), new Array(-1,9,3,6),
+    new Array(-1,8,2,5), new Array(-1,7,1,4), new Array(-1,2,5,8), new Array(-1,1,4,7),
+    new Array(-1,9,3,6), new Array(-1,7,1,4), new Array(-1,6,9,3), new Array(-1,5,8,2),
+    new Array(-1,6,9,3), new Array(-1,5,8,2), new Array(-1,4,7,1), new Array(1,1,7,4)
   ];
 
   function get24Terms(year) {
     const res = [];
-    for (const y of [year - 1, year, year + 1]) {
+    for (const y of new Array(year - 1, year, year + 1)) {
       for (let k = 0; k < 12; k++) {
         const t1 = termMs(y, k);
         const t2 = (k < 11) ? termMs(y, k + 1) : termMs(y + 1, 0);
@@ -70,12 +73,21 @@
     return res.sort((a, b) => a.ms - b.ms);
   }
 
-  const RING_STEMS =;
-  const OUTER_CW =;
+  const RING_STEMS = new Array(4, 5, 6, 7, 8, 9, 3, 2, 1);
+  const OUTER_CW = new Array(1, 8, 3, 4, 9, 2, 7, 6);
   const BASE_DOORS = { 1: "Сю (Отдых)", 8: "Шэн (Жизнь)", 3: "Шан (Ранение)", 4: "Ду (Тайник)", 9: "Цзин (Сцена)", 2: "Сы (Смерть)", 7: "Цзин (Страх)", 6: "Кай (Открытие)" };
-  const GOOD_DOORS = ["Сю (Отдых)", "Шэн (Жизнь)", "Кай (Открытие)"];
+  const GOOD_DOORS = new Array("Сю (Отдых)", "Шэн (Жизнь)", "Кай (Открытие)");
   const PALACE_DIR = { 1: "Север", 2: "Юго-Запад", 3: "Восток", 4: "Юго-Восток", 6: "Северо-Запад", 7: "Запад", 8: "Северо-Восток", 9: "Юг" };
-  const PALACE_BRANCHES = { 1:, 8:, 3:, 4:, 9:, 2:, 7:, 6: [10, 11] };
+  const PALACE_BRANCHES = {
+    1: new Array(0),
+    8: new Array(1, 2),
+    3: new Array(3),
+    4: new Array(4, 5),
+    9: new Array(6),
+    2: new Array(7, 8),
+    7: new Array(9),
+    6: new Array(10, 11)
+  };
 
   function calcHourQimen(utcMs, lon, terms24) {
     let curTerm = terms24[0];
@@ -94,7 +106,8 @@
     const hStem = ((dayStem * 2) % 10 + hBranch) % 10;
     const hIdx60 = ((6 * hStem - 5 * hBranch) % 60 + 60) % 60;
 
-    const yuanType = [0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1][dayBranch];
+    const yuanList = new Array(0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1);
+    const yuanType = yuanList[dayBranch];
     const juInfo = JIEQI_JU[curTerm.idx24];
     const isYang = juInfo[0] === 1;
     const juNum = juInfo[yuanType + 1];
@@ -106,7 +119,8 @@
     }
 
     const xunIndex = Math.floor(hIdx60 / 10);
-    const leadStem = [4, 5, 6, 7, 8, 9][xunIndex];
+    const leadList = new Array(4, 5, 6, 7, 8, 9);
+    const leadStem = leadList[xunIndex];
     let leadPalace = 1;
     for (let p = 1; p <= 9; p++) { if (earth[p] === leadStem) { leadPalace = p; break; } }
     const baseLeadPalace = (leadPalace === 5) ? 2 : leadPalace;
@@ -130,7 +144,11 @@
     const dShift = (OUTER_CW.indexOf(baseDoorTarget) - OUTER_CW.indexOf(baseLeadPalace) + 8) % 8;
     for (let i = 0; i < 8; i++) doors[OUTER_CW[(i + dShift) % 8]] = BASE_DOORS[OUTER_CW[i]];
 
-    const voidBranches = [[10, 11], [8, 9], [6, 7], [4, 5], [2, 3], [0, 1]][xunIndex];
+    const voidMap = new Array(
+      new Array(10, 11), new Array(8, 9), new Array(6, 7),
+      new Array(4, 5), new Array(2, 3), new Array(0, 1)
+    );
+    const voidBranches = voidMap[xunIndex];
     const found = [];
 
     for (const p of OUTER_CW) {
@@ -193,14 +211,3 @@
           const dateLabel = `${pad2(curDate.getUTCDate())}.${pad2(curDate.getUTCMonth() + 1)}.${curDate.getUTCFullYear()}`;
           const timeRange = `${formatTime((hb * 120 - 60) + solarShiftMin)} – ${formatTime((hb * 120 + 60) + solarShiftMin)}`;
           for (const item of qm.found) results.push({ dateLabel, timeRange, ...item });
-        }
-      }
-    }
-
-    document.getElementById("qmSummary").innerHTML =
-      `<strong>Персональный фильтр выполнен (${name}):</strong> исключены дни и часы личных столкновений с вашим годом (${BRANCH_NAMES[userChart.year.branch]}) и днём (${BRANCH_NAMES[userChart.day.branch]}), а также пустые сектора. Найдено активаций: <strong>${results.length}</strong>.`;
-
-    const tbody = document.getElementById("qmBody");
-    tbody.innerHTML = results.length ? results.map(r => `
-      <tr>
-        <td><strong>${r.dateLabel}</strong><br><span class="caption">${r.timeRange}</span></td>
